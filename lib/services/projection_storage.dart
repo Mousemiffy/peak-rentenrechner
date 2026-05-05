@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../long_term_finance/age_row.dart';
 import '../long_term_finance/long_term_input.dart';
@@ -9,7 +10,7 @@ class ProjectionStorage {
   static const String inputKey = "long_term_input";
 
   static Future<void> saveProjection(List<AgeRow> table) async {
-
+    debugPrint("SAVING projection, count: ${table.length}");
     final prefs = await SharedPreferences.getInstance();
 
     List<Map<String, dynamic>> data =
@@ -28,7 +29,7 @@ class ProjectionStorage {
     final prefs = await SharedPreferences.getInstance();
 
     String? jsonString = prefs.getString(key);
-
+    debugPrint("LOADING projection, jsonString null: ${jsonString == null}");
     if (jsonString == null) return [];
 
     List decoded = jsonDecode(jsonString);
@@ -66,16 +67,16 @@ class ProjectionStorage {
     final data = jsonDecode(jsonString);
 
     return LongTermInput(
-      targetWealth: data["targetWealth"],
-      currentAge: data["currentAge"],
-      targetAge: data["targetyears"],
-      currentIncome: data["currentIncome"],
-      finalSalaryTarget: data["finalSalaryTarget"],
-      yearlyExpense: data["yearlyExpense"],
-      debts: data["debts"],
-      nextYearLivingCostIncrease: data["nextYearLivingCostIncrease"],
-      events: [],       // 👉 ggf. anpassen
-      investments: [],  // 👉 ggf. anpassen
+      targetWealth: (data["targetWealth"] ?? 0).toDouble(),
+      currentAge: (data["currentAge"] ?? 0).toInt(),
+      targetAge: (data["targetAge"] ?? 0).toInt(),
+      currentIncome: (data["currentIncome"] ?? 0).toDouble(),
+      finalSalaryTarget: (data["finalSalaryTarget"] ?? 0).toDouble(),
+      yearlyExpense: (data["yearlyExpense"] ?? 0).toDouble(),
+      debts: (data["debts"] ?? 0).toDouble(),
+      nextYearLivingCostIncrease: (data["nextYearLivingCostIncrease"] ?? 0).toDouble(),
+      events: [],
+      investments: [],
     );
   }
 }

@@ -2,7 +2,6 @@ import 'long_term_input.dart';
 import 'year_progress.dart';
 import 'long_term_result.dart';
 import 'long_term_calculator.dart';
-import 'age_row.dart';
 
 class RecalculationEngine {
 
@@ -13,31 +12,44 @@ class RecalculationEngine {
 
     final result = await LongTermCalculator.calculate(baseInput);
 
-    // Apply actual investments
+    const double growthRate = 0.05; // 🔥 5% default (anpassbar)
+
     for (int i = 0; i < result.ageTable.length; i++) {
 
-      final age = result.ageTable[i].age;
+      final row = result.ageTable[i];
 
-      final match = progress.firstWhere(
-            (p) => p.age == age,
-        orElse: () => YearProgress(age: age),
+      final match = progress.where((p) => p.age == row.age).isNotEmpty
+          ? progress.firstWhere((p) => p.age == row.age)
+          : null;
+
+      if (match == null) continue;
+
+      final newInvestment = match.investment ?? row.investment;
+      final newIncome = match.income ?? row.income;
+
+      // 🔥 set current year values
+      double updatedWealth = row.wealth;
+
+      updatedWealth = (updatedWealth + newInvestment) * (1 + growthRate);
+
+      result.ageTable[i] = row.copyWith(
+        investment: newInvestment,
+        income: newIncome,
+        wealth: updatedWealth,
       );
 
-      double actual = match.yearlyTotal;
+      // 🔥 propagate exponential growth forward
+      double runningWealth = updatedWealth;
 
-      if (actual > 0) {
+      for (int j = i + 1; j < result.ageTable.length; j++) {
 
-        double delta =
-            actual - result.ageTable[i].investment;
+        final future = result.ageTable[j];
 
-        // adjust future years
-        for (int j = i; j < result.ageTable.length; j++) {
+        runningWealth = (runningWealth + future.investment) * (1 + growthRate);
 
-          result.ageTable[j] = result.ageTable[j].copyWith(
-            investment: result.ageTable[j].investment - delta,
-            wealth: result.ageTable[j].wealth - delta,
-          );
-        }
+        result.ageTable[j] = future.copyWith(
+          wealth: runningWealth,
+        );
       }
     }
 

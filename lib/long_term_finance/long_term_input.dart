@@ -1,3 +1,5 @@
+import '../long_term_finance/long_term_models/investment_source.dart';
+
 class LongTermInput {
 
   final int currentAge;
@@ -31,16 +33,6 @@ class LongTermInput {
   int get years => targetAge - currentAge;
 }
 
-class InvestmentSource {
-
-  final double amount;
-  final double returnRate;
-
-  const InvestmentSource({
-    required this.amount,
-    required this.returnRate,
-  });
-}
 
 class EventCost {
 

@@ -1,4 +1,6 @@
-import '../long_term_input.dart';
+
+import '../long_term_models/investment_source.dart';
+
 
 class InvestmentEngine {
 
@@ -9,22 +11,21 @@ class InvestmentEngine {
 
   }) {
 
-    List<double> wealth = List.filled(years + 1, 0);
+    List<double> yearlyReturns = List.filled(years + 1, 0);
 
     for (final inv in investments) {
 
       double capital = inv.amount;
 
       for (int year = 0; year <= years; year++) {
-
-        wealth[year] += capital;
-
+        double yearlyReturn = capital * inv.returnRate;
+        yearlyReturns[year] += yearlyReturn;
         capital = capital * (1 + inv.returnRate);
 
       }
 
     }
 
-    return wealth;
+    return yearlyReturns;
   }
 }

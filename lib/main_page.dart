@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'map.dart';
-import 'goals/goals.dart';
 import 'investments.dart';
+import 'goals/goals.dart';
+import 'goals/ long_term_survey/long_term_survey_flow.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -12,17 +13,59 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   int selectedIndex = 0;
+  bool isSurveyCompleted = false;
 
   Widget _buildPage() {
     switch (selectedIndex) {
+
       case 0:
-        return const MapPage();
+        return MapPage(
+          isSurveyCompleted: isSurveyCompleted,
+          onSurveyCompleted: () {
+            setState(() {
+              isSurveyCompleted = true;
+            });
+          },
+        );
+
       case 1:
-        return const GoalsPage();
+        return GoalsPage(
+          isSurveyCompleted: isSurveyCompleted,
+          onStartSimple: () {
+          },
+          onStartDetailed: () async {
+            final result = await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => LongTermSurveyFlow(
+                  onFinish: () {
+                    Navigator.pop(context, true);
+                  },
+                ),
+              ),
+            );
+
+            if (result == true) {
+              setState(() {
+                isSurveyCompleted = true;
+                selectedIndex = 0;
+              });
+            }
+          },
+        );
+
       case 2:
         return const InvestmentPage();
+
       default:
-        return const MapPage();
+        return MapPage(
+          isSurveyCompleted: isSurveyCompleted,
+          onSurveyCompleted: () {
+            setState(() {
+              isSurveyCompleted = true;
+            });
+          },
+        );
     }
   }
 

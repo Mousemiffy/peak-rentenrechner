@@ -2,7 +2,8 @@ import 'package:androidstudioprojects/map.dart';
 import 'package:flutter/material.dart';
 import '../../long_term_finance/long_term_result.dart';
 import 'age_table.dart';
-import '../../map.dart';
+import '../../services/projection_storage.dart';
+import '../../main_page.dart';
 
 class LongTermResultPage extends StatelessWidget {
   final LongTermResult result;
@@ -67,22 +68,32 @@ class LongTermResultPage extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-
             ElevatedButton(
-              onPressed: () {
-                Navigator.push(
+              onPressed: () async {
+                // 🔥 sicherstellen, dass Daten existieren
+                final projection = await ProjectionStorage.loadProjection();
+                final input = await ProjectionStorage.loadInput();
+
+                if (projection.isEmpty || input == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Keine Daten vorhanden. Bitte zuerst Survey abschließen."),
+                    ),
+                  );
+                  return;
+                }
+
+                Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const MapPage(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const MainPage()),
+                      (route) => false,
                 );
               },
               child: const Text(
                 "Siehe dir deine Finanzen als Map an",
                 style: TextStyle(fontSize: 20),
               ),
-            ),
-
+            )
           ],
         ),
       ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import '../goals.dart';
+import '../../main_page.dart';
 
 class ResultScreen extends StatelessWidget {
   final double income;
@@ -71,7 +71,8 @@ class ResultScreen extends StatelessWidget {
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(
-                      builder: (_) => const GoalsPage()),
+                    builder: (_) => const MainPage(),
+                  ),
                       (route) => false,
                 );
               },

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../long_term_finance/long_term_models/survey_viewmodel.dart';
+import 'package:provider/provider.dart';
+import '../../services/projection_storage.dart';
 
 class SurveyTargetPage extends StatelessWidget {
 
@@ -26,6 +29,7 @@ class SurveyTargetPage extends StatelessWidget {
             "Wealth Target",
             style: TextStyle(
               fontSize: 24,
+              fontFamily: 'bebasNeue',
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -60,8 +64,8 @@ class SurveyTargetPage extends StatelessWidget {
 
               ElevatedButton(
                 onPressed: onFinalise,
-                child: const Text("Finalisieren & Berechnen"),
-              ),
+                child: const Text("Finalisieren"),
+              )
 
             ],
           )

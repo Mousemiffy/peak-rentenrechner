@@ -13,7 +13,7 @@ class LongTermCalculator {
 
     int years = input.years;
 
-    /// SALARY PROJECTION
+
     final salaryProjection =
     SalaryGrowthEngine.calculate(
       startIncome: input.currentIncome,
@@ -21,7 +21,7 @@ class LongTermCalculator {
       years: years,
     );
 
-    /// LIVING COST PROJECTION
+
     final livingCosts =
     LivingCostEngine.calculate(
       startCost: input.yearlyExpense,
@@ -34,6 +34,7 @@ class LongTermCalculator {
     EventCostEngine.buildEventMatrix(
       years: years,
       events: input.events,
+      currentAge: input.currentAge,
     );
 
     /// INVESTMENT RETURNS
@@ -68,7 +69,7 @@ class LongTermCalculator {
         AgeRow(
           age: age,
           income: income,
-          investment: savings,
+          investment: savings + investmentReturns[year],
           wealth: wealth,
         ),
       );
@@ -81,9 +82,6 @@ class LongTermCalculator {
     double requiredIncome =
         input.finalSalaryTarget;
 
-    void onPressed() async {
-      final result = await LongTermCalculator.calculate(input);
-    }
 
     return LongTermResult(
       requiredInvestment: requiredInvestment,

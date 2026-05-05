@@ -5,6 +5,8 @@ import '../../goals/ long_term_survey/survey_result_page.dart';
 import '../../long_term_finance/long_term_calculator.dart';
 import '../../services/projection_storage.dart';
 import '../long_term_input.dart';
+import 'investment_source.dart';
+
 class SurveyViewModel extends ChangeNotifier {
   final SurveyData data = SurveyData();
 
@@ -21,7 +23,7 @@ class SurveyViewModel extends ChangeNotifier {
   final TextEditingController salaryTargetController = TextEditingController();
   final TextEditingController livingCostController = TextEditingController();
 
-  List<InvestmentInput> investments = [];
+  List<InvestmentSource> investments = [];
 
   final TextEditingController weddingAmountController = TextEditingController();
   final TextEditingController weddingYearController = TextEditingController();
@@ -77,7 +79,7 @@ class SurveyViewModel extends ChangeNotifier {
     data.targetWealth = double.tryParse(targetWealthController.text) ?? 0;
   }
 
-  void saveInvestments(List<InvestmentInput> list) {
+  void saveInvestments(List<InvestmentSource> list) {
     data.investments = list;
   }
 
@@ -98,14 +100,15 @@ class SurveyViewModel extends ChangeNotifier {
       currentIncome: data.currentIncome!,
       yearlyExpense: data.yearlyExpense!,
       debts: data.debts,
-      targetWealth: data.targetWealth!,
+      targetWealth: data.targetWealth,
       finalSalaryTarget: data.finalSalaryTarget!,
       nextYearLivingCostIncrease: data.nextYearLivingCostIncrease!,
 
-        investments: investments.map((inv) => InvestmentSource(
-          amount: double.tryParse(inv.amount.text) ?? 0,
-          returnRate: double.tryParse(inv.returnRate.text) ?? 0,
-        )).toList(),
+      investments: investments.map((inv) => InvestmentSource(
+        amount: inv.amount,
+        returnRate: inv.returnRate,
+        risk: inv.risk,
+      )).toList(),
 
       events: [
         if (weddingAmountController.text.isNotEmpty &&
@@ -145,10 +148,10 @@ class SurveyViewModel extends ChangeNotifier {
       ],
     );
 
-    // 🔥 CALCULATOR
+
     final result = await LongTermCalculator.calculate(input);
 
-    // 🔥 SPEICHERN (für MapPage)
+
     await ProjectionStorage.saveProjection(result.ageTable);
     await ProjectionStorage.saveInput(input);
 

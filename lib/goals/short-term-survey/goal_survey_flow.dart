@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'loading_screen.dart';
-import '../../main_page.dart';
-import '../../investments.dart';
 
 class GoalSurveyFlow extends StatefulWidget {
   const GoalSurveyFlow({super.key});
@@ -60,18 +58,6 @@ class _GoalSurveyFlowState extends State<GoalSurveyFlow> {
     );
   }
 
-  Widget _buildPage() {
-    switch (selectedIndex) {
-      case 0:
-        return const MainPage(); // Map
-      case 1:
-        return _surveyContent();
-      case 2:
-        return const InvestmentPage();
-      default:
-        return _surveyContent();
-    }
-  }
 
   Widget _surveyContent() {
     return Column(

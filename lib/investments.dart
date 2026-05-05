@@ -121,7 +121,7 @@ class _InvestmentPageState extends State<InvestmentPage> {
           text: "Staatsanleihen / Euro-Rentenfonds	\n\n"
   "Beschreibung: Direkte Bundesanleihen oder breitgestreute Euro-Rentenfonds (lang). \n"
   "Warum: Höchste Sicherheit (Bundesrepublik, AAA-Rating). \n"
-  "Horizont/Rendite: üblicherweise 5–10Jahre. \m"
+  "Horizont/Rendite: üblicherweise 5–10Jahre. \n"
   "ZDF: 10-jährige Bundesanleihen ~3% Rendite, vergleichbar mit Festgeld. \n"
               "Risiken: Zinsrisiko (Kursverluste bei vorzeitiger Verkäufe). \n"
               "Kosten: Bei ETF auf Bundesanleihen TER ≈0.1%, Fonds ~0.5–1%. Min. \n"
@@ -151,7 +151,7 @@ class _InvestmentPageState extends State<InvestmentPage> {
             const Text(
               "Investments",
               style: TextStyle(fontSize: 32, decoration: TextDecoration.underline,
-                  decorationColor: Color(0xFF36ABF4), fontWeight: FontWeight.bold, color: Color(0xFF825DDD), fontFamily: "bebasNeue"),
+                  decorationColor: Color(0xFFA460E6), fontWeight: FontWeight.bold, color: Color(0xFF825DDD), fontFamily: "bebasNeue"),
             ),
 
             const SizedBox(height: 20),

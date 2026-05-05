@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../long_term_finance/long_term_input.dart';
+import '../../long_term_finance/investment_form_state.dart';
+import '../../long_term_finance/long_term_models/investment_source.dart';
 
-class InvestmentInput {
-  final TextEditingController amount = TextEditingController();
-  final TextEditingController returnRate = TextEditingController();
-  String risk = "safe";
-}
+import 'package:flutter/material.dart';
 
 class SurveyInvestmentsPage extends StatefulWidget {
-
-  final List<InvestmentInput> investments;
+  final List<InvestmentSource> investments;
   final Function(List<InvestmentSource>) onNext;
   final VoidCallback onBack;
 
@@ -24,21 +21,58 @@ class SurveyInvestmentsPage extends StatefulWidget {
   State<SurveyInvestmentsPage> createState() => _SurveyInvestmentsPageState();
 }
 
+/// 🧠 FORM STATE (clean & controlled)
+class InvestmentFormState {
+  final TextEditingController amountController = TextEditingController();
+  final TextEditingController returnController = TextEditingController();
+  String risk = "safe";
+
+  void dispose() {
+    amountController.dispose();
+    returnController.dispose();
+  }
+}
+
 class _SurveyInvestmentsPageState extends State<SurveyInvestmentsPage> {
+  final List<InvestmentFormState> forms = [];
+
+  @override
+  void initState() {
+    super.initState();
+
+    // 🔁 initialize from existing data (if any)
+    if (widget.investments.isNotEmpty) {
+      for (final inv in widget.investments) {
+        final form = InvestmentFormState();
+        form.amountController.text = inv.amount.toString();
+        form.returnController.text = inv.returnRate.toString();
+        form.risk = inv.risk;
+        forms.add(form);
+      }
+    } else {
+      forms.add(InvestmentFormState());
+    }
+  }
 
   void addInvestment() {
     setState(() {
-      widget.investments.add(InvestmentInput());
+      forms.add(InvestmentFormState());
     });
   }
 
-  Widget investmentCard(InvestmentInput inv, int index) {
+  void removeInvestment(int index) {
+    setState(() {
+      forms[index].dispose();
+      forms.removeAt(index);
+    });
+  }
+
+  Widget investmentCard(InvestmentFormState form, int index) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Text(
-          "Investment Source ${index + 1}",
+          "Investment ${index + 1}",
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 16,
@@ -48,7 +82,7 @@ class _SurveyInvestmentsPageState extends State<SurveyInvestmentsPage> {
         const SizedBox(height: 10),
 
         TextField(
-          controller: inv.amount,
+          controller: form.amountController,
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(
             labelText: "Betrag",
@@ -59,7 +93,7 @@ class _SurveyInvestmentsPageState extends State<SurveyInvestmentsPage> {
         const SizedBox(height: 10),
 
         TextField(
-          controller: inv.returnRate,
+          controller: form.returnController,
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(
             labelText: "Erwartete Rendite (%)",
@@ -70,7 +104,7 @@ class _SurveyInvestmentsPageState extends State<SurveyInvestmentsPage> {
         const SizedBox(height: 10),
 
         DropdownButtonFormField<String>(
-          initialValue: inv.risk,
+          value: form.risk,
           decoration: const InputDecoration(
             labelText: "Risikolevel",
             border: OutlineInputBorder(),
@@ -78,29 +112,56 @@ class _SurveyInvestmentsPageState extends State<SurveyInvestmentsPage> {
           items: const [
             DropdownMenuItem(value: "safe", child: Text("Safe")),
             DropdownMenuItem(value: "medium", child: Text("Medium")),
-            DropdownMenuItem(value: "high", child: Text("Hohes Risiko")),
+            DropdownMenuItem(value: "high", child: Text("High Risk")),
           ],
           onChanged: (value) {
             setState(() {
-              inv.risk = value!;
+              form.risk = value ?? "safe";
             });
           },
         ),
 
-        const SizedBox(height: 25),
+        const SizedBox(height: 10),
+
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => removeInvestment(index),
+            child: const Text("Entfernen"),
+          ),
+        ),
+
+        const SizedBox(height: 20),
       ],
     );
   }
 
+  void submit() {
+    final List<InvestmentSource> result = forms.map((form) {
+      return InvestmentSource(
+        amount: double.tryParse(form.amountController.text) ?? 0,
+        returnRate: double.tryParse(form.returnController.text) ?? 0,
+        risk: form.risk, // ✅ FIXED (required field!)
+      );
+    }).toList();
+
+    widget.onNext(result);
+  }
+
+  @override
+  void dispose() {
+    for (final form in forms) {
+      form.dispose();
+    }
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-
     return Padding(
       padding: const EdgeInsets.all(30),
-
       child: Column(
         children: [
-
           const Text(
             "Investments",
             style: TextStyle(
@@ -109,23 +170,21 @@ class _SurveyInvestmentsPageState extends State<SurveyInvestmentsPage> {
             ),
           ),
 
-          const SizedBox(height: 30),
+          const SizedBox(height: 20),
 
           Expanded(
             child: ListView(
               children: [
+                ...forms.asMap().entries.map(
+                      (entry) => investmentCard(entry.value, entry.key),
+                ),
 
-                ...widget.investments
-                    .asMap()
-                    .entries
-                    .map((entry) =>
-                    investmentCard(entry.value, entry.key)),
+                const SizedBox(height: 10),
 
                 ElevatedButton(
                   onPressed: addInvestment,
                   child: const Text("Investment hinzufügen"),
                 ),
-
               ],
             ),
           ),
@@ -135,43 +194,16 @@ class _SurveyInvestmentsPageState extends State<SurveyInvestmentsPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-
               TextButton(
                 onPressed: widget.onBack,
                 child: const Text("Zurück"),
               ),
-
               ElevatedButton(
-                onPressed: () {
-
-                  List<InvestmentSource> result = [];
-
-                  for (var inv in widget.investments) {
-
-                    final amount =
-                    double.tryParse(inv.amount.text);
-
-                    final rate =
-                    double.tryParse(inv.returnRate.text);
-
-                    if (amount != null && rate != null) {
-                      result.add(
-                        InvestmentSource(
-                          amount: amount,
-                          returnRate: rate,
-                        ),
-                      );
-                    }
-                  }
-
-                  widget.onNext(result);
-                },
+                onPressed: submit,
                 child: const Text("Weiter"),
               ),
-
             ],
-          )
-
+          ),
         ],
       ),
     );
